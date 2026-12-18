@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff4e5">
+  <title>北大吃什麼？ NTPU FOODIE MAP</title>
+  <meta name="description" content="探索國立臺北大學三峽校區周邊美食，找到今天的好味道。">
+  <link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="北大吃什麼首頁"><span class="brand-mark">🍔</span><span><b>北大吃什麼？</b><small>NTPU FOODIE MAP · 三峽校區</small></span></a>
+  <div class="tagline">今天，不知道吃什麼？<br><strong>讓我們一起探索北大的美食地圖！</strong></div>
+  <nav><a class="active" href="#explore">地圖探索</a><a href="#ranking">排行榜</a><a href="#recommend">AI 推薦</a><a href="#about">關於我們</a></nav>
+  <div class="header-doodle" aria-hidden="true">🥢　👩🏻‍🍳</div>
+</header>
+
+<main id="explore" class="app-shell">
+  <aside class="filter-panel panel">
+    <div class="panel-heading"><span>🍽️</span><div><b>尋找美食</b><small>今天想吃點什麼？</small></div></div>
+    <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="搜尋餐廳名稱…" autocomplete="off"></label>
+    <div class="filter-label">料理類型</div>
+    <div class="category-list" id="categoryList">
+      <button class="category active" data-category="全部">🍴 <span>全部</span></button>
+      <button class="category" data-category="中式料理">🥣 <span>中式料理</span></button>
+      <button class="category" data-category="日式料理">🍣 <span>日式料理</span></button>
+      <button class="category" data-category="韓式料理">🍱 <span>韓式料理</span></button>
+      <button class="category" data-category="異國料理">🍔 <span>異國料理</span></button>
+      <button class="category" data-category="飲料甜點">🧋 <span>飲料甜點</span></button>
+      <button class="category" data-category="火鍋">🍲 <span>火鍋</span></button>
+      <button class="category" data-category="其他">🥪 <span>其他</span></button>
+    </div>
+    <div class="filter-label">評分篩選 <span class="muted">（依已核對資料）</span></div>
+    <div class="chip-row" id="ratingFilters"><button class="chip selected" data-rating="0">不限</button><button class="chip" data-rating="4.5">4.5+</button><button class="chip" data-rating="4">4.0+</button><button class="chip" data-rating="3.5">3.5+</button></div>
+    <div class="filter-label">價格區間</div>
+    <div class="chip-row" id="priceFilters"><button class="chip selected" data-price="全部">$　$$　$$$</button><button class="chip" data-price="$">$</button><button class="chip" data-price="$$">$$</button><button class="chip" data-price="$$$">$$$</button></div>
+    <div class="filter-label">步行／騎車距離</div>
+    <select id="distanceFilter" class="select"><option value="30">30 分鐘內（估算）</option><option value="10">10 分鐘內</option><option value="15">15 分鐘內</option><option value="20">20 分鐘內</option><option value="999">不限距離</option></select>
+    <button id="applyFilters" class="primary-btn">⌕　開始探索</button>
+    <p class="tiny-note">📍 距離以校區中心直線距離粗估，並非即時路況或導航時間。</p>
+  </aside>
+
+  <section class="map-column">
+    <div class="map-topline"><div><b>北大三峽美食地圖</b><span id="resultCount">正在載入餐廳資料…</span></div><span class="map-hint">拖曳探索・點擊圖示看店家 ✨</span></div>
+    <div class="map-wrap"><div id="map" role="application" aria-label="北大三峽校區周邊餐廳地圖"></div>
+      <div class="map-callout"><b>從北大出發，尋找下一餐！</b><small>目前收錄 <strong id="mapCount">0</strong> 家可查證店家</small></div>
+      <div class="map-legend"><span>🍜 中式</span><span>🍣 日式</span><span>🍔 異國</span><span>🧋 飲料</span></div>
+    </div>
+    <section class="recommend-section" id="recommend">
+      <div class="section-title"><div><span>⭐</span><b>今日推薦</b><small>依已核對評分與資料完整度排序</small></div><a href="#ranking">查看排行榜　›</a></div>
+      <div id="recommendCards" class="recommend-grid"><div class="empty-inline">完成資料核對後，推薦餐廳就會出現在這裡。</div></div>
+    </section>
+  </section>
+
+  <aside class="detail-column">
+    <section class="detail-card panel" id="detailCard">
+      <div class="detail-empty"><div class="empty-illustration">🍜</div><h2>今天想吃什麼？</h2><p>點選地圖上的餐廳圖示，<br>這裡就會出現店家詳細資訊。</p><span class="sparkle">✦　✧　✦</span></div>
+    </section>
+    <section class="stats-card panel">
+      <h3>👑 北大美食地圖統計</h3><div class="stats-grid">
+        <div><strong id="statTotal">0</strong><span>餐廳總數</span></div><div><strong id="statRated">0</strong><span>已核對評分</span></div><div><strong id="statAverage">—</strong><span>平均評分</span></div>
+      </div><p class="tiny-note">只統計資料檔中有來源及核對日期的評分。</p>
+    </section>
+    <section class="source-card panel"><b>資料透明小提醒</b><p>地圖位置來自 OpenStreetMap。星級、評論數與評價摘要必須另外核對；未核對欄位不會以猜測補齊。</p></section>
+  </aside>
+</main>
+
+<section id="ranking" class="lower-section"><div class="section-title"><div><span>🏆</span><b>人氣排行榜</b><small>僅列出具備可追溯評分來源的店家</small></div></div><div id="rankingList" class="ranking-list"><p class="empty-inline">目前尚無已核對評分的餐廳。</p></div></section>
+<section id="about" class="about-section"><div><b>🥄 北大吃什麼？</b><p>一份由學生出發、以公開地理資料建立的校園周邊美食地圖。</p></div><p>地圖 © OpenStreetMap contributors · 評分資料依各店家來源標示 · 本網站非 Google 官方服務。</p></section>
+<footer>Made with ♡ for NTPU students　·　資料可能有延遲，出發前請再次確認店家營業資訊。</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="script.js"></script>
+</body></html>

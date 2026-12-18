@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "project": "NTPU FOODIE MAP",
+    "campus": {
+      "name": "國立臺北大學三峽校區",
+      "lat": 24.9446,
+      "lon": 121.3713
+    },
+    "generated_at": "尚未執行資料蒐集",
+    "data_policy": "不預填未查證餐廳、評分或評論；請使用 Colab Notebook 蒐集並核對。"
+  },
+  "restaurants": []
+}
