@@ -40,7 +40,7 @@ const $=id=>document.getElementById(id);let cat='全部';
 const map=L.map('map').setView([24.94514,121.37317],14);
 const circle=L.circle([24.94514,121.37317],{radius:3000,color:'#ff8a3d',weight:2,dashArray:'8 6',fillColor:'#ff8a3d',fillOpacity:0.05}).addTo(map).bindTooltip('北大 3 公里範圍',{permanent:true,direction:'top'});
 map.fitBounds(circle.getBounds());
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors &copy; CARTO'}).addTo(map);
 L.marker([24.94514,121.37317]).addTo(map).bindPopup('🏫 國立臺北大學・三峽校區');
 const layer=L.layerGroup().addTo(map);
 $('total').textContent=DATA.length;$('curatedCount').textContent=DATA.filter(d=>d.curated).length;
@@ -55,20 +55,20 @@ $('list').innerHTML=list.map(d=>`<li data-id="${d.id}" style="cursor:pointer">${
 document.querySelectorAll('#list li').forEach(li=>li.onclick=()=>show(li.dataset.id));}
 function show(id){const d=DATA.find(x=>x.id===id);if(!d)return;
 const hasReview=!!(d.pros||(d.review_notes||[]).length);
-const good=d.pros||(d.review_notes||[])[0]||'評論整理中，點擊下方導航查看 Google 評論';
+const good=[d.pros,...(d.review_notes||[])].filter(Boolean).join('；')||'評論整理中，點擊下方導航查看 Google 評論';
 const bad=d.cons||(d.review_notes||[]).find(n=>/偏|慢|高|少|柴|辣|趕|清潔/.test(n))||(hasReview?'評論中未明顯提及負面體驗':'評論整理中，點擊下方導航查看 Google 評論');
 $('detail').innerHTML=`<div style="font-size:64px;text-align:center;background:#fff3e0;border-radius:16px;padding:18px">${ICONS[d.category]||'🍽️'}</div>
 <h2>${d.name}</h2><p style="color:#795548;font-size:13px">${d.curated?`評論來源：${d.rating_source||'公開資訊整理'}`:'資料來源：OpenStreetMap 社群資料（2026-12-20 抓取）'}${(d.sources&&d.sources[0])?` <a href="${d.sources[0]}" target="_blank" rel="noopener">查看來源</a>`:''}</p>
 <p>${d.category}｜📏 直線約 ${d.dist_km} 公里｜🛵 約 ${d.est_scooter_min??'—'} 分鐘</p>
 <div class="box good"><b>👍 大家喜歡的地方</b><br>${good}</div>
 <div class="box bad"><b>👎 需要注意的地方</b><br>${bad}</div>
-<div class="box ai"><b>✨ AI 推薦理由</b><br>${d.description}，適合想吃飽又不想跑太遠的北大學生！</div>
+<div class="box ai"><b>✨ AI 推薦理由</b><br>${hasReview?`想吃${d.category}時可以優先考慮這家：${good.split('；')[0]}。離北大直線約 ${d.dist_km} 公里、騎車約 ${d.est_scooter_min} 分鐘，${d.est_scooter_min<=5?'下課衝去吃也來得及':'適合假日或聚餐慢慢吃'}。`:`這家是 3 公里範圍內的${d.category}，離北大騎車約 ${d.est_scooter_min} 分鐘，評論整理中，建議先點導航看 Google 評論再決定。`}</div>
 <p>📍 ${d.address||'地址整理中'}</p><a class="btn" href="${d.googleMapsUrl}" target="_blank" rel="noopener">📍 導航去這裡</a>`;}
 $('q').oninput=render;
-const score=d=>(d.pros?2:0)+(d.cons?1:0)+((d.review_notes||[]).length?1:0);const top=[...DATA].filter(d=>score(d)>=3).sort((a,b)=>a.est_scooter_min-b.est_scooter_min||score(b)-score(a));
-$('today').innerHTML=top.slice(0,6).map(d=>`<li data-id="${d.id}">${d.name}・約${d.est_scooter_min}分鐘</li>`).join('');
-$('rank').innerHTML=top.slice(0,10).map(d=>`<li data-id="${d.id}">${d.name}・約${d.est_scooter_min}分鐘</li>`).join('');
+const score=d=>(d.pros?2:0)+(d.cons?1:0)+((d.review_notes||[]).length?1:0);const topList=[...DATA].filter(d=>score(d)>=3).sort((a,b)=>a.est_scooter_min-b.est_scooter_min||score(b)-score(a));
+$('today').innerHTML=topList.slice(0,6).map(d=>`<li data-id="${d.id}">${d.name}・約${d.est_scooter_min}分鐘</li>`).join('');
+$('rank').innerHTML=topList.slice(0,10).map(d=>`<li data-id="${d.id}">${d.name}・約${d.est_scooter_min}分鐘</li>`).join('');
 document.querySelectorAll('.rank li').forEach(li=>li.onclick=()=>show(li.dataset.id));
-render();if(top[0])show(top[0].id);
+render();if(topList[0])show(topList[0].id);
 document.getElementById('randomBtn').onclick=()=>{const list=filtered().filter(d=>d.lat);if(!list.length)return;const d=list[Math.floor(Math.random()*list.length)];show(d.id);map.flyTo([d.lat,d.lng],16);};
 </script></body></html>
